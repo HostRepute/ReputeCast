@@ -47,7 +47,7 @@ jobs:
       REPUTECAST_HTTP__RATE_LIMIT_API: "0"
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.27.x"
       - run: go build -o bin/reputecast ./cmd/reputecast
