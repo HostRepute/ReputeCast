@@ -109,4 +109,21 @@ describe("createClient", () => {
     expect(() => createClient({ baseUrl: base, apiKey: "" })).toThrow(TypeError);
     expect(() => createClient({ baseUrl: base, apiKey: "k", maxRetries: -1 })).toThrow(TypeError);
   });
+
+  it("joins a base URL that ends in slashes", async () => {
+    const urls: string[] = [];
+    const fetch = async (request: Request) => {
+      urls.push(request.url);
+      return new Response('{"items":[]}', { status: 200, headers: { "Content-Type": "application/json" } });
+    };
+    const rc = createClient({ baseUrl: `${base}///`, apiKey: "k", fetch });
+    await rc.GET("/api/v1/workspaces/{workspace}/lists", { params: { path: { workspace: "acme-newsletter" } } });
+    expect(urls).toEqual([`${base}/api/v1/workspaces/acme-newsletter/lists`]);
+  });
+
+  it("stays linear on a long run of slashes that doesn't end the base URL", () => {
+    const start = performance.now();
+    createClient({ baseUrl: `${base}${"/".repeat(100_000)}x`, apiKey: "k" });
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 });
