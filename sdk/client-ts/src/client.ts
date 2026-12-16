@@ -33,9 +33,16 @@ export function createClient({ baseUrl, apiKey, fetch, maxRetries = 2 }: ClientO
   if (!apiKey) throw new TypeError("createClient: apiKey is empty; create a key in Settings › Keys & MCP.");
   if (!Number.isInteger(maxRetries) || maxRetries < 0) throw new TypeError("createClient: maxRetries is a whole number, 0 or more.");
   const send = fetch ?? ((request: Request) => globalThis.fetch(request));
-  const client = createFetchClient<paths>({ baseUrl: baseUrl.replace(/\/+$/, ""), fetch: withRetries(send, { maxRetries }) });
+  const client = createFetchClient<paths>({ baseUrl: trimTrailingSlashes(baseUrl), fetch: withRetries(send, { maxRetries }) });
   client.use(authenticate(apiKey));
   return client;
+}
+
+/** s without its trailing slashes, in one pass: a /\/+$/ replace backtracks on long runs of slashes. */
+function trimTrailingSlashes(s: string): string {
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 47) end--;
+  return s.slice(0, end);
 }
 
 function authenticate(apiKey: string): Middleware {
