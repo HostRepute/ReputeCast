@@ -82,9 +82,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
+      # Every job takes the newest 1.27 release (check-latest), not the
+      # runner's cached one: setup-go sets GOTOOLCHAIN=local, so a cached Go
+      # older than go.mod's (TECH_STACK.md) can't build the module.
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27.x"
+          check-latest: true
       - run: pnpm install --frozen-lockfile
         working-directory: web
       - run: pnpm build
@@ -159,6 +163,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go }}
+          check-latest: true
       # Failing tests and their messages as annotations on the pull request.
       - run: echo "::add-matcher::.github/go-test-matcher.json"
       # Under -race the demo-heavy packages take longer than go test's
@@ -191,6 +196,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27.x"
+          check-latest: true
       - name: Generated code is up to date
         run: |
           go tool sqlc generate
@@ -213,6 +219,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27.x"
+          check-latest: true
       # v1.1.4's go/ssa (x/tools 0.29) can't read Go 1.27 code and panics;
       # pin a release built against current x/tools.
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
@@ -296,6 +303,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27.x"
+          check-latest: true
       - name: Packages of this part
         id: part
         run: echo "packages=$(go list -f '{{.Dir}}' ./... | awk 'NR % 3 == ${{ matrix.part }} - 1' | sed "s|^$PWD|.|" | xargs)" >> "$GITHUB_OUTPUT"
@@ -351,6 +359,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27.x"
+          check-latest: true
       # The template run as a Node process, through the Go runtime, against
       # the shared contract suite (internal/providers/contracttest).
       - name: Template adapter through the Go runtime
@@ -682,6 +691,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27.x"
+          check-latest: true
           cache-dependency-path: |
             go.sum
             sdk/client-go/go.sum
@@ -732,6 +742,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.27.x"
+          check-latest: true
       - name: Start MinIO
         run: |
           docker run -d --name minio -p 9000:9000 cgr.dev/chainguard/minio:latest server /data
