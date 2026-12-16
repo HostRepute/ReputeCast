@@ -1,3 +1,4 @@
+import { parse } from '@formatjs/icu-messageformat-parser'
 import { render, screen } from '@testing-library/react'
 import { act } from 'react'
 import { T, defineMessages, formatList, setLocale, setRegion, t } from '.'
@@ -44,7 +45,8 @@ describe('pseudo-locale', () => {
 
   it('keeps names and acronyms', () => {
     expect(accent('Draft · blocked A/B SES ReputeCast')).toBe('Ðŕáƒţ · bļöçķéð A/B SES ReputeCast')
-    expect(pseudoSource("It''s {n, plural, one {# day} other {# days}}")).toBe("Îţ'š {n,plural,one{# ðáý} other{# ðáýš}}")
+    // The same message whether the printer writes its apostrophe as ' or '' (icu-messageformat-parser 3.5.23).
+    expect(parse(pseudoSource("It''s {n, plural, one {# day} other {# days}}"))).toEqual(parse("Îţ'š {n,plural,one{# ðáý} other{# ðáýš}}"))
   })
 
   it('brackets rich messages around their markup', () => {
