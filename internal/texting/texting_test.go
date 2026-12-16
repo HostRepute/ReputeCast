@@ -142,8 +142,35 @@ func TestSMSDemo(t *testing.T) {
 	if r.ReplyCounts["opt_out"] != 6 || r.ReplyCounts["help"] != 2 || r.ReplyCounts["reply"] != 11 || len(r.Replies) != 6 {
 		t.Fatalf("replies: %v, %d shown", r.ReplyCounts, len(r.Replies))
 	}
-	if len(r.Steps) != 7 || r.Steps[0].Total != 77 || r.Steps[0].Delivered != 76 || r.Steps[1].Total != 118 {
+	// The time zones: each zone's texts went out at 10:00 there, Germany and
+	// the Netherlands first, then the UK. A region's Canadian and US zones
+	// share a step while their clocks agree: British Columbia, Alberta and
+	// Manitoba kept summer time from November 2026 (tzdata 2026b, c and e),
+	// so in winter theirs go out an hour before the US's. The steps follow
+	// the time zone data the seed read.
+	if r.ScheduledAt == nil || len(r.Steps) < 2 || r.Steps[0].Total != 77 || r.Steps[0].Delivered != 76 || r.Steps[1].Total != 118 {
 		t.Fatalf("time zones: %+v", r.Steps)
+	}
+	y, mo, d := r.ScheduledAt.UTC().Date() // 10:00 in Berlin, the first zone
+	steps := map[string]bool{}
+	for _, z := range [][2]string{{"", "Europe/Berlin"}, {"", "Europe/London"}, {"atlantic", "America/Halifax"}, {"east", "America/Toronto"},
+		{"east", "America/New_York"}, {"central", "America/Winnipeg"}, {"central", "America/Chicago"}, {"mountain", "America/Edmonton"},
+		{"mountain", "America/Denver"}, {"pacific", "America/Vancouver"}, {"pacific", "America/Los_Angeles"}} {
+		loc, err := time.LoadLocation(z[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		steps[z[0]+" "+time.Date(y, mo, d, 10, 0, 0, 0, loc).UTC().Format(time.RFC3339)] = true
+	}
+	var stepped int64
+	for _, st := range r.Steps {
+		stepped += st.Total
+		if st.Local != "10:00" || !steps[st.Region+" "+st.At.UTC().Format(time.RFC3339)] {
+			t.Fatalf("time zone step %+v, want one of %v", st, steps)
+		}
+	}
+	if len(r.Steps) != len(steps) || stepped != 854 {
+		t.Fatalf("%d time zone steps of %d texts, want %d of 854: %+v", len(r.Steps), stepped, len(steps), r.Steps)
 	}
 	countries := map[string]texting.SmsCountryReport{}
 	for _, c := range r.Countries {
