@@ -1,6 +1,6 @@
 # ReputeCast — Tech stack
 
-Last verified: 2026-10-13 against go.dev, proxy.golang.org, the npm registry, Docker Hub and the GitHub releases of each project. Versions updated 2026-11-10 to match go.mod and the package.json files after Dependabot's updates (#52, #36).
+Last verified: 2026-10-13 against go.dev, proxy.golang.org, the npm registry, Docker Hub and the GitHub releases of each project. Versions updated 2026-11-10 to match go.mod and the package.json files after Dependabot's updates (#52, #36); Go, golang.org/x/crypto and golang.org/x/text on 2026-12-16 for govulncheck's December findings.
 
 Versions are minimums to start from. Upgrade within the same major version freely. Changing a major version needs a note in the PR.
 
@@ -8,7 +8,7 @@ Versions are minimums to start from. Upgrade within the same major version freel
 
 | Component | Version | Notes |
 |---|---|---|
-| Go | **1.27.3** | `go 1.27.3` in go.mod: the first release with the fix for GO-2026-6809 in crypto/x509, which passkey sign-in reaches. CI, the release build and the Docker image use the latest 1.27.x. |
+| Go | **1.27.5** | `go 1.27.5` in go.mod: the first release with the fixes for GO-2026-7037, GO-2026-7038, GO-2026-7039, GO-2026-7049, GO-2026-7051 and GO-2026-7052 in net/http, its HTTP/2, mime/multipart and encoding/json, which the public pages' forms, provider webhooks, inbound mail and outgoing requests reach (1.27.3 brought GO-2026-6809's in crypto/x509). CI, the release build and the Docker image use the latest 1.27.x: setup-go sets GOTOOLCHAIN=local, so its steps ask for the newest release (`check-latest`), not the runner's cached one. |
 | PostgreSQL | **18.6** (default) | Supported: **16, 17 and 18**, with all three in the CI matrix. Postgres is the only database. See "Postgres 18 notes". |
 | Docker image (app) | `gcr.io/distroless/static-debian13:nonroot` | CGO is disabled, so the binary is static. |
 | Docker image (DB) | `postgres:18-alpine` or `postgres:18-trixie` | Mount the volume at `/var/lib/postgresql`, not `/var/lib/postgresql/data`; the path changed in 18. |
@@ -43,9 +43,9 @@ Versions are minimums to start from. Upgrade within the same major version freel
 | SMS through AWS End User Messaging | github.com/aws/aws-sdk-go-v2/service/pinpointsmsvoicev2 | v1.42.5 |
 | Phone numbers (E.164, country, type) | github.com/nyaruka/phonenumbers | v1.8.1 |
 | Country and city of readers (campaign report), from an operator-supplied MaxMind DB file | github.com/oschwald/maxminddb-golang/v2 | v2.9.0 (ISC, pure Go; the file is read into memory and verified, never memory-mapped) |
-| App languages: language names, plural rules, collation, currencies, Unicode normalization | golang.org/x/text | v0.44.0 |
+| App languages: language names, plural rules, collation, currencies, Unicode normalization | golang.org/x/text | v0.45.0 |
 | WebP images in imported posts (M61): decoded and stored as JPEG, or PNG when they have transparency; the standard library decodes no WebP | golang.org/x/image (`webp`) | v0.48.0 |
-| Password hashing | golang.org/x/crypto/argon2 (argon2id) | v0.58.0 |
+| Password hashing | golang.org/x/crypto/argon2 (argon2id) | v0.61.0 |
 | TOTP 2FA | github.com/pquerna/otp | v1.5.0 |
 | Passkeys | github.com/go-webauthn/webauthn | v0.18.2 |
 | OIDC SSO + social sign-in | github.com/coreos/go-oidc/v3 + golang.org/x/oauth2 | v3.21.0 / v0.37.0 |
