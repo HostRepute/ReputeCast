@@ -105,7 +105,7 @@ func countdownMJML(subject, preheader, settings, src, alt string) string {
     </mj-section>
     <mj-section background-color="#0F172A" padding="0px 0px 24px">
       <mj-column>
-        <mj-image rc-name="Countdown" rc-countdown='` + settings + `' src="` + src + `" alt="` + composerXMLText(alt) + `" width="600px" padding="0px"></mj-image>
+        <mj-image rc-name="Countdown" rc-countdown="` + composerXMLAttr(settings) + `" src="` + src + `" alt="` + composerXMLAttr(alt) + `" width="600px" padding="0px"></mj-image>
       </mj-column>
     </mj-section>
     <mj-section background-color="#ffffff" padding="28px 24px">
