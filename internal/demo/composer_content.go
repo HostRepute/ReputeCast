@@ -117,6 +117,14 @@ func composerXMLText(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s)
 }
 
+// composerXMLAttr is s inside a double-quoted attribute. The composer's
+// Countdown block writes its settings and alt text so, with & and "
+// escaped (countdownMjml in web/src/features/countdown/block.ts); < is
+// escaped too, as XML wants.
+func composerXMLAttr(s string) string {
+	return strings.NewReplacer("&", "&amp;", "<", "&lt;", `"`, "&quot;").Replace(s)
+}
+
 // composerFlashSaleMJML is "Flash sale: 48 hours only" as on the ComposerWarnings
 // board: a hero image without alt text, a button to a blocklisted domain,
 // four plan cards whose pasted HTML pushes the size near Gmail's clipping

@@ -3,6 +3,7 @@ package countdown_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"image/gif"
 	"net/url"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	"github.com/hostrepute/reputecast/internal/apptest"
 	"github.com/hostrepute/reputecast/internal/countdown"
 	"github.com/hostrepute/reputecast/internal/demo"
+	"github.com/hostrepute/reputecast/internal/mjml"
 )
 
 func settings(endsAt string) map[string]any {
@@ -98,6 +100,22 @@ func TestDemoCountdown(t *testing.T) {
 	}
 	if !strings.Contains(src, "rc-countdown=") || !strings.Contains(src, `<!-- rc:coupon {"pool":"welcome15"`) {
 		t.Fatalf("mjml %s", src)
+	}
+	// The settings read back from their attribute, escaped as the composer's
+	// Countdown block writes them.
+	root, err := mjml.Parse(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var raw string
+	root.Walk(func(n *mjml.Node, _ []int) {
+		if v, ok := n.Get(mjml.AttrCountdown); ok {
+			raw = v
+		}
+	})
+	var set countdown.CountdownSettings
+	if err := json.Unmarshal([]byte(raw), &set); err != nil || set.TimeZone != "America/New_York" || set.Background != "#0F172A" || set.Ended.Mode != "zeros" {
+		t.Fatalf("settings %q: %v", raw, err)
 	}
 	i := strings.Index(src, "/t/cd/")
 	path := src[i : i+strings.Index(src[i:], `"`)]
